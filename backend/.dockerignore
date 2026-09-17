@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.db
+*.db-journal
+data/geocode_cache.json
+.pytest_cache/
+.git/
+.env

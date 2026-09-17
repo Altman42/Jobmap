@@ -1,0 +1,33 @@
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+sqlalchemy==2.0.35
+pydantic==2.9.2
+requests==2.32.3
+python-dotenv==1.0.1
+psycopg2-binary==2.9.9
+beautifulsoup4==4.12.3
+pytest==8.3.3
+# Required by fastapi.testclient.TestClient (tests/test_api.py and friends).
+# Not optional: without it every API-level test errors on import, which is
+# exactly what CI would have hit -- it was only passing locally because the
+# package happened to be installed in the dev environment.
+httpx==0.27.2
+slowapi==0.1.9
+alembic==1.13.3
+# Used by ingestion/warn_state_fetcher.py to read the WARN files US states
+# actually publish: Excel workbooks (openpyxl) and HTML tables (lxml), both
+# read through pandas. Declared here rather than left implicit -- same trap
+# as httpx above.
+# Versions pinned to what the conversion tests were actually run against,
+# not to whatever was newest at the time of writing.
+pandas==2.3.3
+openpyxl==3.1.5
+lxml==6.1.1
+# California -- the biggest single source of WARN filings -- publishes its
+# reports as PDF, so this is not optional for real coverage.
+pdfplumber==0.11.9
+# Used by tests/test_continuous_operation.py to assert the compose file
+# actually declares restart policies and log limits. Third time this trap has
+# come up (httpx, then pandas/openpyxl/lxml): a package that happens to be
+# installed locally but is undeclared passes here and fails in CI.
+PyYAML==6.0.3

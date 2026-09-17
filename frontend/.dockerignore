@@ -1,0 +1,9 @@
+# Critical, not just tidy: node_modules built on the host (different OS/arch
+# than the container) causes exactly the kind of native-binary mismatch this
+# project's own build hit locally (rollup's optional native dependency
+# resolving to the wrong platform). Never copy host node_modules into the
+# image -- let `npm install` run fresh inside the container instead.
+node_modules/
+dist/
+.git/
+.env

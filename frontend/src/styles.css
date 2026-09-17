@@ -1,0 +1,1208 @@
+/* ============================================================
+   Pulsemap — design tokens
+   Dark "instrument panel" palette, matching the map itself.
+   Colours are semantic (data vs. chrome) so a hue change is a
+   one-line edit rather than a find-and-replace.
+   ============================================================ */
+:root {
+  --bg:            #0b0f14;
+  --surface:       rgba(17, 23, 30, 0.92);
+  --surface-2:     #12181f;
+  --raised:        rgba(255, 255, 255, 0.055);
+  --raised-hover:  rgba(255, 255, 255, 0.09);
+  --border:        rgba(255, 255, 255, 0.10);
+  --border-strong: rgba(255, 255, 255, 0.18);
+
+  --text:          #e9eef3;
+  --text-dim:      #94a2ae;
+  --text-faint:    #6b7885;
+
+  /* data colours — also used by the map layers */
+  --hiring:        #2ecc71;
+  --layoff:        #e74c3c;
+  --medium:        #58a6ff;
+  --low:           #f39c12;
+
+  --radius:     14px;
+  --radius-sm:  9px;
+  --radius-pill: 999px;
+
+  --shadow: 0 10px 34px rgba(0, 0, 0, 0.48);
+  --ring: 0 0 0 2px rgba(88, 166, 255, 0.55);
+
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+  /* Tabular figures keep counts from jittering as they update while panning. */
+  --num: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+}
+
+body {
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Visible only for keyboard users — a mouse click shouldn't leave a ring. */
+:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+  border-radius: var(--radius-sm);
+}
+
+/* Scoped to our own panels so the map's internal scrollers keep their
+   native look. */
+.panel ::-webkit-scrollbar { width: 8px; height: 8px; }
+.panel ::-webkit-scrollbar-track { background: transparent; }
+.panel ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-pill);
+}
+.panel ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.24); }
+
+/* ============================================================
+   Map chrome
+   MapLibre ships light-themed controls and attribution that sit
+   on the map surface itself, so they have to be brought into the
+   dark palette or they read as leftover default UI.
+   ============================================================ */
+.maplibregl-ctrl-group {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-sm) !important;
+  box-shadow: var(--shadow) !important;
+  overflow: hidden;
+}
+.maplibregl-ctrl-group button {
+  background: transparent !important;
+  border: none !important;
+}
+.maplibregl-ctrl-group button + button {
+  border-top: 1px solid var(--border) !important;
+}
+.maplibregl-ctrl-group button:hover { background: var(--raised-hover) !important; }
+/* The control glyphs are black SVGs; invert rather than ship replacements. */
+.maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  filter: invert(1) brightness(0.85);
+}
+
+.maplibregl-ctrl-attrib {
+  background: rgba(11, 15, 20, 0.72) !important;
+  border-radius: var(--radius-sm) 0 0 0 !important;
+}
+.maplibregl-ctrl-attrib,
+.maplibregl-ctrl-attrib a {
+  color: var(--text-faint) !important;
+  font-size: 10px !important;
+}
+
+/* Vignette: darkens the map edges so the floating panels have something to
+   sit against and the eye is pulled to the centre. Pointer-events off --
+   it must never intercept a drag. */
+.map-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  background:
+    radial-gradient(ellipse at center, rgba(0,0,0,0) 45%, rgba(0,0,0,0.55) 100%);
+}
+
+/* ============================================================
+   Panels
+   ============================================================ */
+.panel {
+  position: absolute;
+  z-index: 10;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  animation: panel-in 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes panel-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Respect users who've asked the OS for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .panel { animation: none; }
+  * { transition: none !important; }
+}
+
+.panel-top {
+  top: 14px;
+  left: 14px;
+  width: 268px;
+  max-height: calc(100vh - 28px);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---- brand header ---- */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-mark {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+.brand-dot {
+  position: absolute;
+  border-radius: 50%;
+  display: block;
+}
+.brand-dot-green {
+  width: 13px; height: 13px;
+  left: 0; top: 2px;
+  background: var(--hiring);
+  box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.18);
+}
+.brand-dot-red {
+  width: 9px; height: 9px;
+  right: 0; bottom: 1px;
+  background: var(--layoff);
+  box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.18);
+}
+
+.brand-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.brand-name {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  line-height: 1.15;
+}
+.brand-tagline {
+  font-size: 10.5px;
+  color: var(--text-faint);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.panel-collapse {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 4px 2px;
+  line-height: 1;
+  border-radius: var(--radius-sm);
+}
+.panel-collapse:hover { color: var(--text); }
+
+.panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin-top: 12px;
+  overflow-y: auto;
+  min-height: 0;
+}
+.panel-collapsed .panel-body { display: none; }
+.panel-collapsed { padding-bottom: 12px; }
+
+/* ---- search ---- */
+.search-row { position: relative; }
+
+.search-input {
+  width: 100%;
+  background: var(--raised);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 7px 9px;
+  font-size: 12.5px;
+  font-family: inherit;
+  box-sizing: border-box;
+  transition: border-color 120ms, background 120ms;
+}
+.search-input::placeholder { color: var(--text-faint); }
+.search-input:hover { background: var(--raised-hover); }
+.search-input:focus {
+  outline: none;
+  border-color: var(--medium);
+  background: var(--raised-hover);
+}
+
+.search-dropdown {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0; right: 0;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden auto;
+  z-index: 20;
+  max-height: 230px;
+  box-shadow: var(--shadow);
+}
+.search-result {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  background: none;
+  border: none;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  padding: 8px 10px;
+  cursor: pointer;
+  text-align: left;
+}
+.search-result:hover { background: var(--raised-hover); }
+.search-result-name {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.net-signal { font-size: 11px; color: var(--text-faint); font-family: var(--num); flex-shrink: 0; }
+.net-signal.net-positive { color: var(--hiring); }
+.net-signal.net-negative { color: var(--layoff); }
+
+/* ---- layer chips ---- */
+.chip-row { display: flex; gap: 7px; }
+
+.chip {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 6px 10px;
+  cursor: pointer;
+  transition: background 120ms, border-color 120ms, color 120ms, opacity 120ms;
+  /* An "off" layer reads as dimmed rather than as a different control. */
+  opacity: 0.55;
+}
+.chip:hover { background: var(--raised-hover); }
+.chip-on { opacity: 1; color: var(--text); }
+.chip-green.chip-on { border-color: rgba(46, 204, 113, 0.5); }
+.chip-red.chip-on { border-color: rgba(231, 76, 60, 0.5); }
+
+.chip-count {
+  margin-left: auto;
+  font-family: var(--num);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+}
+.chip-on .chip-count { color: var(--text); }
+
+.dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.dot-green { background: var(--hiring); }
+.dot-red { background: var(--layoff); }
+
+/* ---- fields ---- */
+.field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+
+.field-label,
+.section-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.muted { color: var(--text-faint); text-transform: none; letter-spacing: 0; }
+
+.select-wrap { position: relative; }
+.select-wrap::after {
+  content: "▾";
+  position: absolute;
+  right: 8px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 9px;
+  color: var(--text-faint);
+  pointer-events: none;
+}
+.select-wrap select {
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--raised);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 6px 22px 6px 8px;
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 120ms, border-color 120ms;
+}
+.select-wrap select:hover { background: var(--raised-hover); }
+.select-wrap select:focus { outline: none; border-color: var(--medium); }
+/* Native option lists render in the OS palette; force the dark one. */
+.select-wrap select option { background: var(--surface-2); color: var(--text); }
+
+/* ---- stats ---- */
+.stats {
+  border-top: 1px solid var(--border);
+  padding-top: 11px;
+}
+.stats-hero { display: flex; align-items: baseline; gap: 6px; }
+.stats-number {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.stats-unit { font-size: 11px; color: var(--text-faint); }
+
+.stats-demo {
+  font-size: 10.5px;
+  color: var(--text-faint);
+  margin-top: 3px;
+}
+
+.stats-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 7px;
+  font-size: 11.5px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+.stats-seg { display: inline-flex; align-items: center; gap: 5px; }
+.stats-view { margin-left: auto; color: var(--text-faint); font-size: 11px; }
+.stats-view.is-loading { animation: pulse 1.1s ease-in-out infinite; }
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.45; }
+  50%      { opacity: 1; }
+}
+
+/* ---- sections ---- */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid var(--border);
+  padding-top: 11px;
+}
+
+.legend-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  color: var(--text-dim);
+  background: var(--raised);
+  border-radius: var(--radius-pill);
+  padding: 3px 8px;
+}
+.ring {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  background: transparent;
+  border: 2px solid;
+  flex-shrink: 0;
+}
+.ring-amber { border-color: var(--low); }
+.ring-blue { border-color: var(--medium); }
+
+/* ---- actions ---- */
+.actions {
+  display: flex;
+  gap: 6px;
+  border-top: 1px solid var(--border);
+  padding-top: 11px;
+}
+.action {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 7px 6px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 120ms, color 120ms, border-color 120ms;
+}
+.action:hover { background: var(--raised-hover); color: var(--text); }
+.action-on {
+  color: var(--medium);
+  border-color: rgba(88, 166, 255, 0.45);
+  background: rgba(88, 166, 255, 0.10);
+}
+.action-icon { font-size: 11px; }
+
+/* ---- freshness ---- */
+.panel-freshness {
+  margin-top: 11px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 10.5px;
+  color: var(--text-faint);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.freshness-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.freshness-ok {
+  background: var(--hiring);
+  box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.16);
+}
+.freshness-bad {
+  background: var(--layoff);
+  box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.16);
+}
+/* Amber, deliberately distinct from red: a lagging source still has data,
+   a dead one does not, and collapsing the two would mean either crying wolf
+   or hiding an outage. Same amber already used for low-confidence points, so
+   the palette keeps meaning one thing. */
+.freshness-warn {
+  background: #f39c12;
+  box-shadow: 0 0 0 3px rgba(243, 156, 18, 0.16);
+}
+
+.panel-error {
+  font-size: 11.5px;
+  color: #ff9d9d;
+  background: rgba(231, 76, 60, 0.10);
+  border: 1px solid rgba(231, 76, 60, 0.25);
+  border-radius: var(--radius-sm);
+  padding: 7px 9px;
+  line-height: 1.4;
+}
+
+/* ============================================================
+   Right rail — signals + event detail stacked, never overlapping
+   ============================================================ */
+.right-rail {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: calc(100vh - 28px);
+  width: 296px;
+  pointer-events: none; /* the rail itself must not eat map drags */
+}
+.right-rail > * { pointer-events: auto; }
+
+/* Inside the rail these are flow items, not absolutely positioned. */
+.right-rail .panel {
+  position: relative;
+  top: auto; right: auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.close-btn {
+  position: absolute;
+  top: 9px; right: 10px;
+  background: none;
+  border: none;
+  color: var(--text-faint);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: var(--radius-sm);
+}
+.close-btn:hover { color: var(--text); background: var(--raised); }
+
+.badge {
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  margin-bottom: 8px;
+}
+.badge-green { background: rgba(46, 204, 113, 0.16); color: var(--hiring); }
+.badge-red { background: rgba(231, 76, 60, 0.16); color: var(--layoff); }
+
+.detail-company { font-size: 15px; font-weight: 700; padding-right: 22px; line-height: 1.25; }
+.detail-title { font-size: 12.5px; color: var(--text-dim); margin-top: 3px; line-height: 1.4; }
+
+.detail-meta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 10px;
+  margin: 11px 0 0;
+  font-size: 11.5px;
+}
+.detail-meta dt {
+  color: var(--text-faint);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  padding-top: 1px;
+}
+.detail-meta dd { margin: 0; color: var(--text-dim); }
+
+.conf-pill {
+  margin-left: 6px;
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--raised);
+  color: var(--text-faint);
+}
+.conf-high { background: rgba(46, 204, 113, 0.16); color: var(--hiring); }
+.conf-medium { background: rgba(88, 166, 255, 0.16); color: var(--medium); }
+.conf-low { background: rgba(243, 156, 18, 0.16); color: var(--low); }
+
+.detail-link {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--medium);
+  text-decoration: none;
+}
+.detail-link:hover { text-decoration: underline; }
+
+/* ---- company panel (bottom-left) ---- */
+.panel-company {
+  bottom: 14px;
+  left: 14px;
+  top: auto;
+  right: auto;
+  width: 300px;
+  max-height: 56vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.net-signal-line { font-size: 12px; margin: 4px 0 10px; font-variant-numeric: tabular-nums; }
+.net-signal-line.net-positive { color: var(--hiring); }
+.net-signal-line.net-negative { color: var(--layoff); }
+
+.company-event-list {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-height: 0;
+}
+.company-event-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  background: none;
+  border: none;
+  color: var(--text);
+  font-family: inherit;
+  padding: 7px 5px;
+  cursor: pointer;
+  text-align: left;
+  border-radius: var(--radius-sm);
+}
+.company-event-row:hover { background: var(--raised-hover); }
+.company-event-row .dot { margin-top: 5px; }
+.company-event-text { font-size: 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.company-event-meta { font-size: 10.5px; color: var(--text-faint); }
+
+/* ---- trend chart ---- */
+.trend-chart { margin-top: 2px; }
+.trend-chart-totals {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  color: var(--text-faint);
+  margin-top: 5px;
+}
+
+/* ============================================================
+   Signals panel
+   ============================================================ */
+.panel-signals { display: flex; flex-direction: column; min-height: 0; }
+
+.panel-title-sm {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  padding-right: 22px;
+}
+.signals-sub {
+  font-size: 10px;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 2px 0 9px;
+}
+.signals-empty {
+  font-size: 11.5px;
+  color: var(--text-dim);
+  line-height: 1.55;
+  margin-top: 8px;
+}
+.signals-list {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-height: 0;
+}
+.signal-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  background: none;
+  border: none;
+  color: var(--text);
+  font-family: inherit;
+  padding: 6px 5px;
+  cursor: pointer;
+  text-align: left;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+}
+.signal-row:hover { background: var(--raised-hover); }
+.signal-company { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.signal-counts { font-size: 10.5px; color: var(--text-faint); font-family: var(--num); }
+.signal-delta {
+  font-size: 11px;
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.signal-up { color: var(--hiring); }
+.signal-down { color: var(--layoff); }
+.signal-flat { color: var(--text-faint); }
+
+/* ============================================================
+   Insights panel — country breakdown + dataset quality
+   ============================================================ */
+.panel-insights { display: flex; flex-direction: column; min-height: 0; }
+
+.bars { display: flex; flex-direction: column; gap: 2px; }
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  background: none;
+  border: none;
+  color: var(--text);
+  font-family: inherit;
+  padding: 3px 4px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-align: left;
+}
+.bar-row:hover { background: var(--raised-hover); }
+
+.bar-label {
+  font-size: 11px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+/* The track's own width encodes the total, so the bar length is meaningful
+   before you read the number. */
+.bar-track {
+  display: flex;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  min-width: 3px;
+}
+.bar-seg { display: block; height: 100%; }
+.bar-hiring { background: var(--hiring); }
+.bar-layoff { background: var(--layoff); }
+
+.bar-value {
+  font-size: 10.5px;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.quality-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.quality-cell {
+  background: var(--raised);
+  border-radius: var(--radius-sm);
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.quality-num {
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.quality-warn { color: var(--low); }
+.quality-cap { font-size: 9.5px; color: var(--text-faint); text-align: center; }
+
+.quality-caveat {
+  font-size: 10px;
+  color: var(--text-faint);
+  line-height: 1.45;
+  margin-top: 7px;
+}
+
+/* ---- active country filter pill ---- */
+.filter-pill {
+  align-self: flex-start;
+  background: rgba(88, 166, 255, 0.10);
+  border: 1px solid rgba(88, 166, 255, 0.45);
+  border-radius: var(--radius-pill);
+  color: var(--medium);
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 4px 9px;
+  cursor: pointer;
+}
+.filter-pill:hover { background: rgba(88, 166, 255, 0.18); }
+.filter-pill-x { margin-left: 3px; opacity: 0.75; }
+
+/* ---- company open-postings timeline ---- */
+.timeline { margin: 2px 0 10px; }
+.timeline-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+.timeline-delta {
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.timeline-up { color: var(--hiring); }
+.timeline-down { color: var(--layoff); }
+.timeline-flat { color: var(--text-faint); }
+.timeline-foot {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9.5px;
+  color: var(--text-faint);
+  margin-top: 2px;
+}
+
+/* ============================================================
+   Map hover tooltip
+   Written to directly from the map's mousemove handler, so it must not
+   depend on React state or transitions that would lag the cursor.
+   ============================================================ */
+.map-tooltip {
+  position: absolute;
+  z-index: 12;
+  pointer-events: none;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding: 8px 10px;
+  max-width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tip-kind {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+.kind-hiring { color: var(--hiring); }
+.kind-layoff { color: var(--layoff); }
+.tip-company { font-size: 12.5px; font-weight: 700; color: var(--text); }
+.tip-sub {
+  font-size: 11px;
+  color: var(--text-dim);
+  line-height: 1.35;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* Shown when a point sits at a state centroid rather than the actual town.
+   Deliberately quiet -- this is a caveat, not an error -- but present, since
+   the alternative is a dot that silently claims precision it doesn't have. */
+.tip-approx {
+  font-size: 10px;
+  color: var(--text-dim);
+  opacity: 0.75;
+  font-style: italic;
+  line-height: 1.3;
+  margin-top: 2px;
+}
+
+/* ============================================================
+   Live event ticker
+   ============================================================ */
+/* Centred in the space to the RIGHT of the control panel, not in the
+   viewport. Centring on the viewport put it a few pixels clear of the panel
+   at this window size and straight underneath it on anything narrower --
+   and the bottom-left company panel (300px) shares the same strip. */
+.ticker {
+  bottom: 14px;
+  left: 328px;
+  right: 14px;
+  transform: none;
+  width: auto;
+  max-width: 420px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+}
+
+.ticker-rail { display: flex; align-items: center; }
+.ticker-pip {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  display: block;
+  animation: pip-blink 2s ease-in-out infinite;
+}
+.pip-green { background: var(--hiring); box-shadow: 0 0 0 4px rgba(46,204,113,0.15); }
+.pip-red { background: var(--layoff); box-shadow: 0 0 0 4px rgba(231,76,60,0.15); }
+
+@keyframes pip-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.ticker-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: none;
+  border: none;
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  padding: 0;
+  animation: ticker-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes ticker-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.ticker-top { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
+.ticker-company {
+  font-size: 12.5px;
+  font-weight: 700;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.ticker-kind {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  flex-shrink: 0;
+}
+.ticker-sub {
+  font-size: 11px;
+  color: var(--text-dim);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.ticker-place { color: var(--text-faint); }
+
+.ticker-dots { display: flex; gap: 3px; flex-shrink: 0; }
+.ticker-dot {
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: var(--border-strong);
+  transition: background 200ms;
+}
+.ticker-dot.is-on { background: var(--text-dim); }
+
+/* ============================================================
+   Time scrubber (replay mode)
+   ============================================================ */
+.scrubber {
+  bottom: 14px;
+  left: 328px;          /* clears the control panel, same as the ticker */
+  right: 14px;
+  transform: none;
+  width: auto;
+  max-width: 520px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+}
+
+.scrub-play {
+  width: 34px; height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--raised);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  font-size: 11px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 120ms, border-color 120ms;
+}
+.scrub-play:hover { background: var(--raised-hover); }
+.scrub-play.is-playing {
+  border-color: rgba(88, 166, 255, 0.5);
+  color: var(--medium);
+  background: rgba(88, 166, 255, 0.10);
+}
+
+.scrub-main { flex: 1; min-width: 0; }
+
+.scrub-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.scrub-date {
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.scrub-counts { display: flex; gap: 10px; }
+.scrub-count {
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.scrub-hiring { color: var(--hiring); }
+.scrub-layoff { color: var(--layoff); }
+
+.scrub-track { position: relative; height: 16px; display: flex; align-items: center; }
+.scrub-track::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--raised-hover);
+}
+.scrub-fill {
+  position: absolute;
+  left: 0;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--medium);
+  pointer-events: none;
+}
+/* The native range input sits on top, fully transparent -- it keeps real
+   keyboard and drag behaviour while the bar above is what's actually seen. */
+.scrub-track input[type="range"] {
+  position: relative;
+  width: 100%;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  height: 16px;
+}
+.scrub-track input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 13px; height: 13px;
+  border-radius: 50%;
+  background: var(--text);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 0 1px var(--medium);
+  cursor: grab;
+}
+.scrub-track input[type="range"]::-moz-range-thumb {
+  width: 13px; height: 13px;
+  border-radius: 50%;
+  background: var(--text);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 0 1px var(--medium);
+  cursor: grab;
+}
+.scrub-track input[type="range"]::-moz-range-track { background: transparent; }
+
+.scrub-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 5px;
+  font-size: 10px;
+  color: var(--text-faint);
+}
+.scrub-span { color: var(--text-dim); }
+
+.scrub-exit {
+  flex-shrink: 0;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 6px 11px;
+  cursor: pointer;
+}
+.scrub-exit:hover { background: var(--raised-hover); color: var(--text); }
+
+.action:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ============================================================
+   About modal
+   ============================================================ */
+.about-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fade-in 140ms ease-out;
+}
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+.about-panel {
+  position: relative;
+  width: 440px;
+  max-width: 100%;
+  max-height: 82vh;
+  overflow-y: auto;
+  padding: 18px;
+}
+.about-text {
+  font-size: 12.5px;
+  color: var(--text-dim);
+  line-height: 1.6;
+  margin: 10px 0;
+}
+.about-tier {
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.6;
+  margin: 9px 0;
+  padding: 10px 12px;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.about-panel .panel-title { font-size: 16px; font-weight: 700; padding-right: 24px; }
+
+/* ============================================================
+   Small screens — panels become bottom-anchored sheets rather
+   than covering the map they're meant to control.
+   ============================================================ */
+@media (max-width: 640px) {
+  .panel-top {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    width: auto;
+    max-height: calc(100vh - 20px);
+  }
+
+  .right-rail {
+    top: auto;
+    bottom: 10px;
+    left: 10px;
+    right: 10px;
+    width: auto;
+    max-height: 52vh;
+    overflow-y: auto;
+  }
+
+  .panel-company {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    width: auto;
+    max-height: 50vh;
+  }
+
+  /* The ticker and scrubber are centred with a translate on desktop; on
+     mobile they span the width instead, so that transform has to go or
+     they'd be pushed half a screen off to the left. */
+  .ticker, .scrubber {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    width: auto;
+    max-width: none;
+    transform: none;
+  }
+  .ticker-dots { display: none; }
+  .map-tooltip { display: none !important; } /* no hover on touch */
+
+  /* Touch targets need more height than a mouse does. */
+  .action { padding: 10px 6px; font-size: 12px; }
+  .chip { padding: 8px 11px; font-size: 12px; }
+  .search-input { padding: 9px 10px; font-size: 16px; } /* 16px stops iOS zoom-on-focus */
+}

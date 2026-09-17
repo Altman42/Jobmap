@@ -1,0 +1,129 @@
+version: "3.9"
+
+# Local run: docker compose up --build
+# Then: docker compose exec backend python -m ingestion.seed_demo_data
+#
+# Moving to hosting later: this same file (or its individual services) maps
+# directly onto managed platforms -- e.g. `postgres` -> Neon/Supabase/RDS,
+# `backend` -> Render/Fly.io/Railway, `frontend` -> Vercel/Netlify (static
+# build). No code changes needed, only where DATABASE_URL and VITE_API_BASE
+# point.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: jobmap
+      POSTGRES_PASSWORD: jobmap
+      POSTGRES_DB: jobmap
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jobmap"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    # Everything below is what turns "it runs" into "it keeps running":
+    # come back after a crash, come back after the host reboots, and never
+    # let logs eat the disk. `unless-stopped` rather than `always` so that a
+    # deliberate `docker compose stop` stays stopped.
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg2://jobmap:jobmap@postgres:5432/jobmap
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+    healthcheck:
+      # python, not curl/wget -- avoids adding a package to the slim image
+      # just for this check.
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  frontend:
+    build: ./frontend
+    environment:
+      VITE_API_PROXY_TARGET: http://backend:8000
+    ports:
+      - "4173:4173"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:4173', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  # The thing that makes this a live map rather than a snapshot.
+  #
+  # Runs the ingestion loop continuously, in its own container. Kept separate
+  # from `backend` on purpose: a long ingestion pass must never compete with
+  # API requests for the same process, and either one must be restartable
+  # without taking the other down.
+  #
+  # Sources back off on their own after failures (ingestion/backoff.py), so
+  # a short interval here does not mean hammering a rate-limited endpoint --
+  # a failing source simply gets skipped until its delay expires.
+  scheduler:
+    build: ./backend
+    command: >
+      python run_ingest.py --loop --interval 3600
+      --no-demo --live --ats --warn-states
+    environment:
+      DATABASE_URL: postgresql+psycopg2://jobmap:jobmap@postgres:5432/jobmap
+      # Nominatim's usage policy asks for a contact on bulk lookups; without
+      # one it blocks. Set this to a real address before running for long.
+      PULSEMAP_CONTACT: ${PULSEMAP_CONTACT:-}
+      NOMINATIM_FALLBACK: "1"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+      # Named volume, not a bind mount: the geocode cache is the difference
+      # between a Nominatim lookup taking a second and taking nothing, and
+      # losing it on every rebuild would mean re-querying thousands of towns.
+      - geocache:/app/data
+    restart: unless-stopped
+    logging: &default_logging
+      driver: json-file
+      options:
+        # Without this, Docker's default json-file driver grows without limit
+        # -- a loop printing a few lines an hour will eventually fill the disk
+        # of whatever host this runs on, and it will do it silently.
+        max-size: "10m"
+        max-file: "5"
+
+volumes:
+  pgdata:
+  geocache:

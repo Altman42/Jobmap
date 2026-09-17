@@ -1,0 +1,48 @@
+company_name,city,state,employees_affected,notice_date,effective_date,latitude,longitude,source_url
+Meta,Menlo Park,CA,2212,2026-05-22,2026-07-21,37.453401,-122.179136,https://edd.ca.gov/en/Jobs_and_Training/Layoff_Services_WARN
+Meta,King County,WA,1395,2026-05-22,2026-07-22,47.671796,-122.123242,https://esd.wa.gov/employer-requirements/layoffs-and-employee-notifications/worker-adjustment-and-retraining-notification-warn-layoff-and-closure-database
+Meta,Menlo Park,CA,338,2026-05-22,2026-07-21,37.453401,-122.179136,https://edd.ca.gov/en/Jobs_and_Training/Layoff_Services_WARN
+Microsoft,Redmond,WA,605,2026-07-06,2026-09-04,47.671796,-122.123242,https://esd.wa.gov/employer-requirements/layoffs-and-employee-notifications/worker-adjustment-and-retraining-notification-warn-layoff-and-closure-database
+LinkedIn,Sunnyvale,CA,352,2026-05-15,2026-07-14,37.368889,-122.035278,https://edd.ca.gov/en/Jobs_and_Training/Layoff_Services_WARN
+LinkedIn,Sunnyvale,CA,108,2026-05-15,2026-07-14,37.368889,-122.035278,https://edd.ca.gov/en/Jobs_and_Training/Layoff_Services_WARN
+LinkedIn Corporation,San Jose,CA,66,2026-05-15,2026-07-14,37.3894,-121.8868,https://edd.ca.gov/en/Jobs_and_Training/Layoff_Services_WARN
+Cisco,San Jose,CA,236,2026-06-16,2026-08-15,37.3894,-121.8868,https://edd.ca.gov/en/Jobs_and_Training/Layoff_Services_WARN
+Cisco,San Jose,CA,154,2026-06-16,2026-08-15,37.3894,-121.8868,https://edd.ca.gov/en/Jobs_and_Training/Layoff_Services_WARN
+Cisco,San Francisco,CA,81,2026-06-16,2026-08-15,37.621944,-122.381944,https://edd.ca.gov/en/Jobs_and_Training/Layoff_Services_WARN
+Intuit,Mountain View,CA,493,2026-05-20,2026-07-19,37.41001,-122.051944,https://edd.ca.gov/en/Jobs_and_Training/Layoff_Services_WARN
+Intuit,Mountain View,CA,277,2026-05-20,2026-07-19,37.41001,-122.051944,https://edd.ca.gov/en/Jobs_and_Training/Layoff_Services_WARN
+NetApp,San Jose,CA,77,2026-05-20,2026-07-19,37.3894,-121.8868,https://edd.ca.gov/en/Jobs_and_Training/Layoff_Services_WARN
+Salesforce,San Francisco,CA,86,2026-06-08,2026-08-07,37.621944,-122.381944,https://edd.ca.gov/en/Jobs_and_Training/Layoff_Services_WARN
+Starbucks,Seattle,WA,252,2026-05-15,2026-07-17,47.611435,-122.330456,https://esd.wa.gov/employer-requirements/layoffs-and-employee-notifications/worker-adjustment-and-retraining-notification-warn-layoff-and-closure-database
+Robinhood Markets,Menlo Park,CA,63,2026-06-16,2026-08-15,37.453401,-122.179136,https://edd.ca.gov/en/Jobs_and_Training/Layoff_Services_WARN
+Credit Karma,Oakland,CA,117,2026-05-20,2026-07-19,37.780595,-122.216587,https://edd.ca.gov/en/Jobs_and_Training/Layoff_Services_WARN
+Coursera,San Jose,CA,31,2026-07-14,2026-09-12,37.3894,-121.8868,https://edd.ca.gov/en/Jobs_and_Training/Layoff_Services_WARN
+Udemy,San Francisco,CA,28,2026-07-14,2026-09-12,37.621944,-122.381944,https://edd.ca.gov/en/Jobs_and_Training/Layoff_Services_WARN
+ServiceNow,San Diego,CA,63,2026-06-10,2026-08-09,32.71852,-117.159316,https://edd.ca.gov/en/Jobs_and_Training/Layoff_Services_WARN
+ServiceNow,San Jose,CA,54,2026-06-10,2026-08-09,37.3894,-121.8868,https://edd.ca.gov/en/Jobs_and_Training/Layoff_Services_WARN
+Verily Health,Menlo Park,CA,58,2026-06-08,2026-08-07,37.453401,-122.179136,https://edd.ca.gov/en/Jobs_and_Training/Layoff_Services_WARN
+Uber Technologies,San Francisco,CA,22,2026-06-03,2026-08-02,37.621944,-122.381944,https://edd.ca.gov/en/Jobs_and_Training/Layoff_Services_WARN
+Uber Technologies,Palo Alto,CA,3,2026-06-12,2026-08-11,37.444324,-122.149685,https://edd.ca.gov/en/Jobs_and_Training/Layoff_Services_WARN
+JPMorgan Chase,Jersey City,NJ,173,2026-07-01,2026-07-08,40.7164,-74.038,https://www.nj.gov/labor/employer-services/warn/
+JPMorgan Chase,Plano,TX,244,2026-06-23,2026-08-21,33.054972,-96.736454,https://www.twc.texas.gov/sites/default/files/oei/docs/warn-act-listings-2026-twc.xlsx
+Charter Communications,Austin,TX,112,2026-07-08,2026-09-08,30.505972,-97.747187,https://www.twc.texas.gov/sites/default/files/oei/docs/warn-act-listings-2026-twc.xlsx
+FedEx,West Los Angeles,CA,57,2026-06-30,2026-08-29,33.973093,-118.247896,https://edd.ca.gov/en/Jobs_and_Training/Layoff_Services_WARN
+Walmart,San Bruno,CA,88,2026-06-19,2026-08-18,37.624742,-122.429021,https://edd.ca.gov/en/Jobs_and_Training/Layoff_Services_WARN
+AT&T Cumberland,,NJ,138,2026-06-01,2026-09-15,,,https://www.nj.gov/labor/employer-services/warn/
+Amazon,Port Saint Lucie,FL,494,2026-07-16,2026-09-17,27.288895,-80.297971,https://reactwarn.floridajobs.org/WarnList/Records?year=2026
+Amazon,Seattle,WA,57,2026-07-02,2026-08-03,47.611435,-122.330456,https://esd.wa.gov/employer-requirements/layoffs-and-employee-notifications/worker-adjustment-and-retraining-notification-warn-layoff-and-closure-database
+Chevron,El Segundo,CA,180,2026-07-01,2026-08-30,33.924275,-118.411924,https://edd.ca.gov/en/Jobs_and_Training/Layoff_Services_WARN
+Baker Hughes,Houston,TX,174,2026-07-01,2026-07-01,29.7652,-95.3657,https://www.twc.texas.gov/sites/default/files/oei/docs/warn-act-listings-2026-twc.xlsx
+Verizon,Various locations in Washington,WA,54,2026-07-16,2026-09-18,,,https://esd.wa.gov/employer-requirements/layoffs-and-employee-notifications/worker-adjustment-and-retraining-notification-warn-layoff-and-closure-database
+Pixar,Emeryville,CA,108,2026-07-21,2026-09-19,37.836466,-122.280363,https://edd.ca.gov/en/Jobs_and_Training/Layoff_Services_WARN
+NBCUniversal Media,Los Angeles,CA,87,2026-07-17,2026-09-15,33.973093,-118.247896,https://edd.ca.gov/en/Jobs_and_Training/Layoff_Services_WARN
+Magic Leap,San Jose,CA,76,2026-07-17,2026-09-15,37.3894,-121.8868,https://edd.ca.gov/en/Jobs_and_Training/Layoff_Services_WARN
+Magic Leap,Plantation,FL,193,2026-07-16,2026-10-01,26.1276,-80.2331,https://reactwarn.floridajobs.org/WarnList/Records?year=2026
+Sangamo Therapeutics,Brisbane,CA,47,2026-06-22,2026-08-21,37.681104,-122.400118,https://edd.ca.gov/en/Jobs_and_Training/Layoff_Services_WARN
+Lucid Group,Oakland,CA,136,2026-06-22,2026-08-21,37.780595,-122.216587,https://edd.ca.gov/en/Jobs_and_Training/Layoff_Services_WARN
+General Dynamics Information Technology,Falls Church,VA,133,2026-06-01,2026-07-28,38.8838,-77.1741,https://virginiaworks.gov/im-an-employer/retain-and-grow/warn-notices/
+WK Kellogg,Omaha,NE,451,2026-05-22,2026-07-21,41.168343,-96.209633,https://dol.nebraska.gov/ReemploymentServices/LayoffServices/LayoffsAndDownsizingWARN
+No Meat Factory USA,Stanwood,WA,123,2026-07-22,2026-09-16,48.201067,-122.377978,https://esd.wa.gov/employer-requirements/layoffs-and-employee-notifications/worker-adjustment-and-retraining-notification-warn-layoff-and-closure-database
+BASF,Mc Intosh,AL,79,2026-07-22,2026-09-30,31.236108,-88.051102,https://workforce.alabama.gov/warn-list/
+Prairie Farms Dairy,Shullsburg,WI,54,2026-07-20,2026-08-14,42.57856,-90.226619,https://dwd.wisconsin.gov/dislocatedworker/warn/?year=2026
+Electrolux Consumer Products,Anderson,SC,1255,2026-05-15,2026-07-14,34.526051,-82.630436,https://scworks.org/sites/scworks/files/2026%20South%20Carolina%20WARN_Report%2007222026.pdf
