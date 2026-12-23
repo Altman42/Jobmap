@@ -442,6 +442,7 @@ body {
   gap: 6px;
   border-top: 1px solid var(--border);
   padding-top: 11px;
+  flex-wrap: wrap;
 }
 .action {
   flex: 1;
