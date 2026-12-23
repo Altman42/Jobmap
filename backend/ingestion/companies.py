@@ -40,7 +40,6 @@ GREENHOUSE_COMPANIES = [
     "vercel",
     "circleci",
     "launchdarkly",
-    "postman",
     # fintech
     "stripe",
     "affirm",
@@ -58,7 +57,6 @@ GREENHOUSE_COMPANIES = [
     "asana",
     "figma",
     "discord",
-    "amplitude",
     "braze",
     "gusto",
     "smartsheet",
@@ -75,18 +73,40 @@ GREENHOUSE_COMPANIES = [
     "wolt",  # Wolt (FI) -- 264 jobs at probe time
     "celonis",  # Celonis (DE) -- 237 jobs at probe time
     "adyen",  # Adyen (NL) -- 226 jobs at probe time
-    "doctolib",  # Doctolib (FR) -- 161 jobs at probe time
     "intercom",  # Intercom (IE) -- 124 jobs at probe time
     "n26",  # N26 (DE) -- 72 jobs at probe time
     "monzo",  # Monzo (UK) -- 71 jobs at probe time
     "cabify",  # Cabify (ES) -- 63 jobs at probe time
-    "getyourguide",  # GetYourGuide (DE) -- 55 jobs at probe time
     "truecaller",  # Truecaller (SE) -- 22 jobs at probe time
     "dataiku",  # Dataiku (FR) -- 21 jobs at probe time
     "veriff",  # Veriff (EE) -- 15 jobs at probe time
     "typeform",  # Typeform (ES) -- 11 jobs at probe time
     "trivago",  # Trivago (DE) -- 10 jobs at probe time
     "mercari",  # Mercari (JP) -- 3 jobs at probe time
+
+    # Confirmed live on 2026-12-23.
+    "jetbrains",
+    "brex",
+    "reddit",
+    "dropbox",
+    "lyft",
+    "okta",
+    "datadog",
+    "grafanalabs",
+    "wheely",
+    "careem",
+    "tamara",
+    "mercury",
+    "airtable",
+    "coreweave",
+    "nebius",
+    "waymo",
+    "nuro",
+    "roblox",
+    "epicgames",
+    "riotgames",
+    "zscaler",
+    "tines",
 ]
 
 LEVER_COMPANIES = [
@@ -100,6 +120,11 @@ LEVER_COMPANIES = [
     "meesho",  # Meesho (IN) -- 48 jobs at probe time
     "cred",  # CRED (IN) -- 3 jobs at probe time
     "kavak",  # Kavak (MX) -- 3 jobs at probe time
+
+    # Confirmed live on 2026-12-23.
+    "trendyol",
+    "ajax",
+    "zoox",
 ]
 
 # Confirmed 404 against the real Greenhouse/Lever APIs on 2026-07-26 -- not
@@ -181,6 +206,63 @@ COMPANY_DISPLAY_NAMES = {
     "swiggy": "Swiggy",
     "uipath": "UiPath",
     "wise": "Wise",
+    "jetbrains": "JetBrains",
+    "brex": "Brex",
+    "reddit": "Reddit",
+    "dropbox": "Dropbox",
+    "lyft": "Lyft",
+    "okta": "Okta",
+    "datadog": "Datadog",
+    "grafanalabs": "Grafana Labs",
+    "wheely": "Wheely",
+    "careem": "Careem",
+    "tamara": "Tamara",
+    "mercury": "Mercury",
+    "airtable": "Airtable",
+    "coreweave": "CoreWeave",
+    "nebius": "Nebius",
+    "waymo": "Waymo",
+    "nuro": "Nuro",
+    "roblox": "Roblox",
+    "epicgames": "Epic Games",
+    "riotgames": "Riot Games",
+    "zscaler": "Zscaler",
+    "tines": "Tines",
+    "trendyol": "Trendyol",
+    "ajax": "Ajax Systems",
+    "zoox": "Zoox",
+    "openai": "OpenAI",
+    "notion": "Notion",
+    "linear": "Linear",
+    "ramp": "Ramp",
+    "plaid": "Plaid",
+    "nubank": "Nubank",
+    "n8n": "n8n",
+    "deepl": "DeepL",
+    "cohere": "Cohere",
+    "perplexity": "Perplexity",
+    "elevenlabs": "ElevenLabs",
+    "supabase": "Supabase",
+    "sentry": "Sentry",
+    "posthog": "PostHog",
+    "replit": "Replit",
+    "lovable": "Lovable",
+    "synthesia": "Synthesia",
+    "servicetitan": "ServiceTitan",
+    "preply": "Preply",
+    "readdle": "Readdle",
+    "vanta": "Vanta",
+    "harvey": "Harvey",
+    "sierra": "Sierra",
+    "decagon": "Decagon",
+    "langchain": "LangChain",
+    "pinecone": "Pinecone",
+    "modal": "Modal",
+    "baseten": "Baseten",
+    "fireworks": "Fireworks AI",
+    "crusoe": "Crusoe",
+    "lambda": "Lambda",
+    "snyk": "Snyk",
 }
 
 # Large, established employers that make layoff news but don't publish a
@@ -218,45 +300,15 @@ LAYOFF_WATCH_COMPANIES = [
 # re-running discovery (or raising jobposting_discovery.MAX_CANDIDATES_PER_DOMAIN)
 # would likely turn up postings from other locales/countries too.
 JOBPOSTING_SEED_URLS = [
-    "https://careers.cisco.com/ca/fr/job/CISCISGLOBAL1448583EXTERNALFRCA/【障碍者採用枠】HR-Operations-Support",
-    "https://careers.cisco.com/ca/fr/job/CISCISGLOBAL2001350EXTERNALFRCA/Spécialiste-en-ingénierie-des-solutions",
-    "https://careers.cisco.com/ca/fr/job/CISCISGLOBAL2012855EXTERNALFRCA/Splunk-Solutions-Engineer-Intern",
-    "https://careers.cisco.com/ca/fr/job/CISCISGLOBAL2012725EXTERNALFRCA/Virtual-Sales-Account-Executive-Splunk",
     "https://careers.cisco.com/ca/fr/job/CISCISGLOBAL2003969EXTERNALFRCA/Observability-Solutions-Architect",
-    "https://careers.cisco.com/ca/fr/job/CISCISGLOBAL1446104EXTERNALFRCA/Strategic-Account-Executive-大手既存グループ企業担当-Splunk",
-    "https://careers.cisco.com/ca/fr/job/CISCISGLOBAL2019307EXTERNALFRCA/Directeur-de-compte-Architecture",
-    "https://careers.cisco.com/ca/fr/job/CISCISGLOBAL2000962EXTERNALFRCA/Solutions-Engineer-Network-Data-center-Cisco",
-    "https://careers.cisco.com/ca/fr/job/CISCISGLOBAL2015544EXTERNALFRCA/Account-Executive-Splunk-New-England",
-    "https://careers.cisco.com/ca/fr/job/CISCISGLOBAL2018911EXTERNALFRCA/Solutions-Engineer-ThousandEyes-Assurance-AI-Enterprise",
-    "https://careers.cisco.com/ca/fr/job/CISCISGLOBAL2018653EXTERNALFRCA/Associate-Sales-Representative-Japan-Cisco-Sales-Associates-Program",
 
     # Re-ran discovery (2026-07-27) after fixing the per-sitemap clumping
     # bug -- this batch spans two locales (ca/fr and global/en) instead of
     # just one, confirming the fix. All 23 are net-new job IDs, no overlap
     # with the batch above.
-    "https://careers.cisco.com/ca/fr/job/CISCISGLOBAL2017935EXTERNALFRCA/ASIC-DFT-Technical-Leader-CDC",
     "https://careers.cisco.com/ca/fr/job/CISCISGLOBAL2009057EXTERNALFRCA/HW-Engineer",
     "https://careers.cisco.com/ca/fr/job/CISCISGLOBAL2018665EXTERNALFRCA/Chef-de-la-consultation-avec-les-personnes",
-    "https://careers.cisco.com/ca/fr/job/CISCISGLOBAL2016864EXTERNALFRCA/Software-Consulting-Engineer",
-    "https://careers.cisco.com/ca/fr/job/CISCISGLOBAL2015659EXTERNALFRCA/Directeur-de-l-expérience-client",
-    "https://careers.cisco.com/ca/fr/job/CISCISGLOBAL2019405EXTERNALFRCA/DFT-DV-Engineer-7-years-DFT-DV-UVM-System-Verilog",
-    "https://careers.cisco.com/ca/fr/job/CISCISGLOBAL2011968EXTERNALFRCA/SDWAN-L3-Test-Engineering-Technical-Leader-L2-L3-security-Network-automation-IPSEC-and-cloud-security-11-15-Years",
-    "https://careers.cisco.com/ca/fr/job/CISCISGLOBAL2015242EXTERNALFRCA/Senior-Splunk-Technical-Account-Manager-Cybersecurity",
-    "https://careers.cisco.com/ca/fr/job/CISCISGLOBAL2015644EXTERNALFRCA/Consulting-Engineer",
-    "https://careers.cisco.com/ca/fr/job/CISCISGLOBAL2019592EXTERNALFRCA/Hardware-Engineering-Program-Project-Manager-10-to-15-Years-Bangalore",
-    "https://careers.cisco.com/global/en/job/CISCISGLOBAL2012337EXTERNALENGLOBAL/Mixed-Signal-Design-Developer",
-    "https://careers.cisco.com/global/en/job/CISCISGLOBAL2011929EXTERNALENGLOBAL/SDWAN-Platform-Test-Engineer-L2-L3-Protocols-Routing-Python-Automation-8-12-yrs",
-    "https://careers.cisco.com/global/en/job/CISCISGLOBAL2012567EXTERNALENGLOBAL/Mechanical-Engineering-Technical-Leader",
-    "https://careers.cisco.com/global/en/job/CISCISGLOBAL2014738EXTERNALENGLOBAL/Consulting-Engineer-Data-Center",
-    "https://careers.cisco.com/global/en/job/CISCISGLOBAL2015103EXTERNALENGLOBAL/Software-Engineering-Technical-Leader",
-    "https://careers.cisco.com/global/en/job/CISCISGLOBAL2013054EXTERNALENGLOBAL/Senior-Kubernetes-Platform-Engineer-AI-ML-Infrastructure",
-    "https://careers.cisco.com/global/en/job/CISCISGLOBAL2015030EXTERNALENGLOBAL/Implementation-Engineer-ThousandEyes",
-    "https://careers.cisco.com/global/en/job/CISCISGLOBAL2014639EXTERNALENGLOBAL/Software-Engineer",
-    "https://careers.cisco.com/global/en/job/CISCISGLOBAL2014972EXTERNALENGLOBAL/Software-Engineering-Technical-Leader",
-    "https://careers.cisco.com/global/en/job/CISCISGLOBAL2015361EXTERNALENGLOBAL/Customer-Experience-Customer-Success-Specialist-CAI",
-    "https://careers.cisco.com/global/en/job/CISCISGLOBAL2018231EXTERNALENGLOBAL/Software-Engineer-Front-End",
     "https://careers.cisco.com/global/en/job/CISCISGLOBAL2017490EXTERNALENGLOBAL/Quality-Engineer",
-    "https://careers.cisco.com/global/en/job/CISCISGLOBAL2016450EXTERNALENGLOBAL/Hardware-Validation-Engineer-High-Speed-Interfaces-Optics-SERDES-Signal-Integrity-Automation-AI-4-to-8-Years",
 
     # Accenture -- confirmed live (2026-07-27) via jobposting_discovery.py.
     # Also not on Greenhouse/Lever, also previously layoff-signal-only.
@@ -307,6 +359,43 @@ ASHBY_COMPANIES = [
     "docplanner",  # Docplanner (PL) -- 26 jobs at probe time
     "improbable",  # Improbable (UK) -- 9 jobs at probe time
     "brainly",  # Brainly (PL) -- 1 jobs at probe time
+
+    # Confirmed live on 2026-12-23; the first three moved here from Greenhouse.
+    "amplitude",
+    "doctolib",
+    "getyourguide",
+    "openai",
+    "notion",
+    "linear",
+    "ramp",
+    "plaid",
+    "nubank",
+    "n8n",
+    "deepl",
+    "cohere",
+    "perplexity",
+    "elevenlabs",
+    "supabase",
+    "sentry",
+    "posthog",
+    "replit",
+    "lovable",
+    "synthesia",
+    "servicetitan",
+    "preply",
+    "readdle",
+    "vanta",
+    "harvey",
+    "sierra",
+    "decagon",
+    "langchain",
+    "pinecone",
+    "modal",
+    "baseten",
+    "fireworks",
+    "crusoe",
+    "lambda",
+    "snyk",
 ]
 
 SMARTRECRUITERS_COMPANIES = [

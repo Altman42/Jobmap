@@ -82,12 +82,12 @@ COLUMN_ALIASES = {
                   "employees_impacted", "total_affected",
                   "total_layoff_number", "number_of_workers", "workers",
                   "affected_employees", "layoff_total", "total_employees",
-                  "number_of_affected_workers"],
+                  "number_of_affected_workers", "count"],
     "notice_date": ["notice_date", "date", "warn_date", "received_date",
                     "warn_notice_date", "date_posted", "date_received",
                     "notice_received_date", "date_of_notice",
                     "warn_received_date", "date_of_warn", "notice_received",
-                    "received", "filing_date"],
+                    "received", "filing_date", "notification_date"],
     "layoff_date": ["effective_date", "layoff_date", "closure_date",
                     "layoff_start_date", "separation_date", "effective_layoff_date"],
     # Some aggregators (e.g. WARN Firehose) already geocode every row
@@ -306,18 +306,39 @@ def parse_csv(path: str, state_hint: str = None):
                 "raw_snippet": str(row),
                 "dedupe_key": _dedupe_key(*dedupe_parts),
             })
+    _check_dates(events)
     return events
 
 
 def _try_parse_date(raw):
+    """
+    The date, or None when it cannot be read.
+
+    This used to fall back to the current time. When Texas changed its export
+    to "2022-01-28T00:00:00.000", 2,412 filings from several years were all
+    dated today, and the map showed a layoff wave that never happened.
+    """
+    raw = (raw or "").strip()
     if not raw:
-        return datetime.utcnow()
-    for fmt in ("%Y-%m-%d", "%m/%d/%Y", "%m-%d-%Y", "%d/%m/%Y"):
+        return None
+    for fmt in ("%Y-%m-%d", "%m/%d/%Y", "%m-%d-%Y", "%d/%m/%Y", "%B %d, %Y", "%b %d, %Y",
+                "%m/%d/%Y %I:%M:%S %p"):
         try:
-            return datetime.strptime(raw.strip(), fmt)
+            return datetime.strptime(raw, fmt)
         except ValueError:
             continue
-    return datetime.utcnow()
+    try:
+        return datetime.fromisoformat(raw.replace("Z", "+00:00")).replace(tzinfo=None)
+    except ValueError:
+        return None
+
+
+def _check_dates(events):
+    """A few unreadable dates are typos. Most of them means the format changed."""
+    undated = sum(1 for e in events if e["event_date"] is None)
+    if undated > len(events) / 2 and undated >= 5:
+        raise ValueError(f"{undated} of {len(events)} filings have no readable date: "
+                         f"the source probably changed its date format")
 
 
 def run():

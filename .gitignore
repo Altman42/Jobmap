@@ -3,8 +3,10 @@ __pycache__/
 .venv/
 *.db
 *.db-journal
+*.db.backup-*
 node_modules/
 dist/
 .env
 backend/data/geocode_cache.json
 .pytest_cache/
+frontend/public/data/

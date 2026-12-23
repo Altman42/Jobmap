@@ -12,6 +12,9 @@ Run:
 """
 import os
 import sys
+from datetime import datetime
+
+import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -191,3 +194,28 @@ if __name__ == "__main__":
         print(f"\n{failures} test(s) failed")
         sys.exit(1)
     print(f"\nAll {len(tests)} tests passed")
+
+
+# --- dates ---------------------------------------------------------------
+
+def _write(tmp_path, dates):
+    path = tmp_path / "warn.csv"
+    rows = "\n".join(f"Company {i},Austin,TX,10,{d}" for i, d in enumerate(dates))
+    path.write_text(f"company_name,city,state,employees_affected,notice_date\n{rows}\n")
+    return str(path)
+
+
+def test_known_date_formats_are_read(tmp_path):
+    same_day = ["2022-01-28", "01/28/2022", "2022-01-28T00:00:00.000"]
+    events = parse_csv(_write(tmp_path, same_day))
+    assert {e["event_date"] for e in events} == {datetime(2022, 1, 28)}
+
+
+def test_unreadable_date_is_unknown_never_today(tmp_path):
+    events = parse_csv(_write(tmp_path, ["pending", "2022-01-28", "2022-01-29"]))
+    assert [e["event_date"] for e in events][0] is None
+
+
+def test_new_date_format_stops_the_source(tmp_path):
+    with pytest.raises(ValueError, match="changed its date format"):
+        parse_csv(_write(tmp_path, ["28|01|2022"] * 6))

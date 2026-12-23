@@ -1,5 +1,17 @@
 # Deploying Pulsemap live
 
+## Free, without a server: GitHub Pages
+
+This is how the public map runs. In a fork:
+
+1. Settings → Pages → Source: **GitHub Actions**.
+2. Actions → **live** → Run workflow.
+
+`.github/workflows/live.yml` then collects data twice a day. The database lives on the `data` branch: deleting that branch deletes the collected history.
+GitHub pauses schedules after 60 days without activity in the repository; one click on the Actions page resumes them.
+
+## With a server and a database
+
 Nothing in this codebase is localhost-locked (see `docker-compose.yml`'s own
 comment on this) — three services, each maps onto a managed host with no
 code changes, only environment variables. This guide is Render (backend +

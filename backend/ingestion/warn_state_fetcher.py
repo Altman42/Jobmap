@@ -50,6 +50,7 @@ slug list from 79 guesses to 20 confirmed boards.
 import argparse
 import csv
 import io
+import re
 import os
 import sys
 import tempfile
@@ -83,17 +84,19 @@ STATE_SOURCES = {
     # downloaded, converted and parsed into real events before being written
     # down here. None of these were guessed.
 
-    # Socrata dataset ids are stable, so these two should outlive the file
-    # paths on department websites by years.
-    "TX": "https://data.texas.gov/api/views/8w53-c4f6/rows.csv?accessType=DOWNLOAD",
-    "OR": "https://data.oregon.gov/api/views/ijbz-jpx8/rows.csv?accessType=DOWNLOAD",
+    # The /api/views/<id>/rows.csv export was retired in 2026 and answers
+    # 410 Gone. /resource/<id>.csv is the supported address; it returns 1,000
+    # rows unless told otherwise.
+    "TX": "https://data.texas.gov/resource/8w53-c4f6.csv?$limit=50000",
 
-    # California publishes a PDF per *fiscal* year, so this URL rots every
-    # July. When it 404s, re-run:
-    #     python -m ingestion.warn_discovery --state CA -v
-    # which finds the current one on the EDD page and prints a replacement.
-    "CA": "https://edd.ca.gov/siteassets/files/jobs_and_training/warn/"
-          "warn-report-for-7-1-25-to-6-30-26.pdf",
+    # HTML tables on the states' own pages, confirmed on 2026-12-23. Oregon
+    # used to publish a Socrata dataset, which now requires a login.
+    "OR": "https://ccwd.hecc.oregon.gov/Layoff/WARN",
+    "VA": "https://www.virginiaworks.gov/warn-notices",
+
+    # California is missing on purpose: the site now answers 403 to this
+    # client and robots.txt disallows the page. Download the yearly PDF by hand
+    # and pass it with `python -m ingestion.warn_state_fetcher --url <link>`.
 }
 
 
@@ -179,6 +182,42 @@ def _tables_via_beautifulsoup(content: bytes):
     return frames
 
 
+_BR = re.compile(rb"<br\s*/?>", re.I)
+_LINE = "||"  # stands for a line break inside a cell; plain ASCII in any encoding
+
+
+def _split_cell_lines(table):
+    """
+    Undo line breaks inside cells.
+
+    Virginia writes "Acme Inc.<br>1 Main St<br>Richmond, VA" in the company
+    cell. Joined with spaces, the address became part of the company's name,
+    so the same employer never matched itself or its job board. The first line
+    of a company cell is the name; the rest becomes an address column.
+    """
+    from ingestion.warn_fetcher import COLUMN_ALIASES
+
+    def normal(name):
+        return re.sub(r"\W+", "_", str(name).strip().lower()).strip("_")
+
+    table.columns = [" ".join(str(c).replace(_LINE, " ").split()) for c in table.columns]
+    has_address = any(normal(c) in COLUMN_ALIASES["address"] for c in table.columns)
+    for column in list(table.columns):
+        lines = table[column].map(
+            lambda v: [part.strip() for part in v.split(_LINE) if part.strip()]
+            if isinstance(v, str) and _LINE in v else None)
+        broken = lines.notna()
+        if not broken.any():
+            continue
+        if normal(column) in COLUMN_ALIASES["company"] and not has_address:
+            table["address"] = lines.map(lambda p: ", ".join(p[1:]) if p else None)
+            has_address = True
+            table.loc[broken, column] = lines[broken].map(lambda p: p[0] if p else None)
+        else:
+            table.loc[broken, column] = lines[broken].map(" ".join)
+    return table
+
+
 def _html_to_csv(content: bytes, out_path: str) -> None:
     """
     Take the biggest table on the page.
@@ -189,6 +228,7 @@ def _html_to_csv(content: bytes, out_path: str) -> None:
     quietly importing menu items.
     """
     import pandas as pd
+    content = _BR.sub(f" {_LINE} ".encode(), content)
     try:
         tables = pd.read_html(io.BytesIO(content), flavor="lxml")
     except Exception:
@@ -203,7 +243,7 @@ def _html_to_csv(content: bytes, out_path: str) -> None:
             f"probably renders its data with JavaScript, which this can't see. "
             f"Look for a CSV/XLSX download link on the page instead."
         )
-    biggest.to_csv(out_path, index=False)
+    _split_cell_lines(biggest).to_csv(out_path, index=False)
 
 
 def _looks_like_pdf(content: bytes, content_type: str, url: str) -> bool:

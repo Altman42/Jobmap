@@ -158,19 +158,23 @@ def run():
     inserted, skipped = 0, 0
     try:
         all_events = []
-        for slug in GREENHOUSE_COMPANIES:
-            try:
-                all_events.extend(fetch_greenhouse(slug))
-            except Exception as e:
-                print(f"[greenhouse] {slug} failed: {e}")
-        for slug in LEVER_COMPANIES:
-            try:
-                all_events.extend(fetch_lever(slug))
-            except Exception as e:
-                print(f"[lever] {slug} failed: {e}")
+        answered = {"greenhouse": set(), "lever": set()}
+        for source, slugs, fetch in (
+            ("greenhouse", GREENHOUSE_COMPANIES, fetch_greenhouse),
+            ("lever", LEVER_COMPANIES, fetch_lever),
+        ):
+            for slug in slugs:
+                try:
+                    all_events.extend(fetch(slug))
+                    answered[source].add(_display_name(slug))
+                except Exception as e:
+                    print(f"[{source}] {slug} failed: {e}")
+        if not any(answered.values()):
+            # Otherwise a total outage would be stored as "ok, 0 new".
+            raise RuntimeError("no Greenhouse or Lever board answered")
 
         inserted, skipped = upsert_events(db, all_events, seen_at=run_started_at)
-        close_stale(db, ['greenhouse', 'lever'], run_started_at)
+        close_stale(db, list(answered), run_started_at, answered=answered)
         db.commit()
     finally:
         db.close()
