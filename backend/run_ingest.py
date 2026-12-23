@@ -66,6 +66,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--no-demo", action="store_true", help="skip loading the offline demo dataset")
     parser.add_argument("--live", action="store_true", help="also run greenhouse + gdelt fetchers (needs internet)")
+    parser.add_argument("--no-gdelt", action="store_true", help="leave the news source out of --live")
     parser.add_argument("--warn", metavar="CSV_PATH", help="run the WARN fetcher against this CSV export")
     parser.add_argument("--warn-states", action="store_true",
                         help="download every confirmed state WARN source "
@@ -168,8 +169,9 @@ def _run_all(args):
         from ingestion import greenhouse_fetcher
         attempt("greenhouse", greenhouse_fetcher.run)
 
-        from ingestion import gdelt_fetcher
-        attempt("gdelt", gdelt_fetcher.run)
+        if not args.no_gdelt:
+            from ingestion import gdelt_fetcher
+            attempt("gdelt", gdelt_fetcher.run)
 
     if args.warn:
         os.environ["WARN_CSV_PATH"] = args.warn

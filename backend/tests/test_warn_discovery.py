@@ -226,8 +226,7 @@ def test_socrata_catalog_response_becomes_csv_urls():
         out = socrata_datasets("data.ny.gov")
 
     assert len(out) == 2, f"malformed entry not skipped: {out}"
-    assert out[0][0] == ("https://data.ny.gov/api/views/abcd-1234/"
-                         "rows.csv?accessType=DOWNLOAD"), out[0][0]
+    assert out[0][0] == "https://data.ny.gov/resource/abcd-1234.csv?$limit=50000", out[0][0]
     assert "data.other.gov" in out[1][0], "federated dataset must use its own host"
 
 
@@ -309,7 +308,7 @@ def test_global_search_url_follows_the_hosting_portal():
         out = socrata_datasets()  # no domain -> federated
 
     assert len(out) == 1, f"weather warnings not filtered out: {out}"
-    assert out[0][0].startswith("https://data.wa.gov/api/views/aaaa-1111/")
+    assert out[0][0].startswith("https://data.wa.gov/resource/aaaa-1111.csv")
 
 
 def test_multiple_queries_are_merged_and_deduplicated():

@@ -245,28 +245,26 @@ def run():
     inserted = skipped = 0
     try:
         all_events = []
-        succeeded_sources = []
+        answered = {}
         for source, slugs, fetch in VENDORS:
             if not slugs:
                 continue
-            any_ok = False
             for slug in slugs:
                 try:
                     all_events.extend(fetch(slug))
-                    any_ok = True
+                    answered.setdefault(source, set()).add(_display_name(slug))
                 except Exception as e:
                     # Per-slug failure is expected and survivable: a wrong
                     # slug 404s, and one bad guess shouldn't cost the run.
                     print(f"[{source}] {slug} failed: {e}")
-            if any_ok:
-                succeeded_sources.append(source)
+        if not answered:
+            raise RuntimeError("no Ashby/SmartRecruiters/Recruitee/Workable board answered")
 
         inserted, skipped = upsert_events(db, all_events, seen_at=run_started_at)
-        # Only run the stale-close pass for vendors that actually answered.
-        # Closing postings for a vendor whose every request failed would be
-        # inferring "these jobs are gone" from "we couldn't ask".
-        if succeeded_sources:
-            close_stale(db, succeeded_sources, run_started_at)
+        # Only boards that actually answered. Closing postings for one whose
+        # request failed would be inferring "these jobs are gone" from "we
+        # couldn't ask".
+        close_stale(db, list(answered), run_started_at, answered=answered)
         db.commit()
     finally:
         db.close()

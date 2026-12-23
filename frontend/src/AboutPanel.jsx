@@ -21,8 +21,8 @@ export default function AboutPanel({ onClose }) {
 
         <div className="about-tier">
           <span className="badge badge-green" style={{ marginRight: 6 }}>High</span>
-          Hiring data from public ATS job boards (Greenhouse, Lever) -- the
-          same feed that powers a company's own careers page. Layoff data
+          Hiring data from public ATS job boards (Greenhouse, Ashby, Lever and
+          others) -- the same feed that powers a company's own careers page. Layoff data
           from official WARN Act filings (US mass-layoff notices). Both are
           structured, first-party sources: nobody had to interpret anything.
         </div>
@@ -58,6 +58,14 @@ export default function AboutPanel({ onClose }) {
           load. Not live-scraped -- swapped out automatically once real
           ingestion pipelines have run.
         </div>
+
+        <p className="about-text">
+          The map shows postings that are open now. When a company takes one
+          down it leaves the map, but its dates are kept: that history is what
+          the Velocity panel is computed from. If a company's board does not
+          answer, its postings are left as they were rather than counted as
+          closed.
+        </p>
 
         <p className="about-text">
           Confidence and location precision are separate things. A dot drawn

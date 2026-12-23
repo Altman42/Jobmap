@@ -236,7 +236,7 @@ def socrata_datasets(domain: str = None, query: str = "WARN notices",
         if domain is None and not _looks_like_warn_dataset(name):
             continue
         out.append((
-            f"https://{host}/api/views/{dataset_id}/rows.csv?accessType=DOWNLOAD",
+            f"https://{host}/resource/{dataset_id}.csv?$limit=50000",
             f"{name}  [{host}]",
         ))
     # Reported separately so it is obvious whether the catalog or the title

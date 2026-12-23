@@ -10,6 +10,7 @@ from sqlalchemy import func, case
 from sqlalchemy.orm import Session
 
 from ..database import get_db
+from ..live import is_live
 from ..models import Event
 
 router = APIRouter(prefix="/api", tags=["events"])
@@ -101,6 +102,7 @@ def list_events(
         description="minLon,minLat,maxLon,maxLat -- restrict to the current map "
                      "viewport instead of pulling every point worldwide.",
     ),
+    include_closed: bool = Query(False, description="also return postings that have been taken down"),
     limit: int = Query(5000, le=20000, description="hard cap to protect the API as data volume grows"),
     offset: int = Query(0),
     db: Session = Depends(get_db),
@@ -115,6 +117,8 @@ def list_events(
     body instead of re-serializing thousands of features.
     """
     q = db.query(Event).filter(Event.lat.isnot(None), Event.lon.isnot(None))
+    if not include_closed:
+        q = q.filter(is_live(db))
     q = _apply_common_filters(q, kind, days, country, min_confidence, source)
 
     if bbox:
@@ -163,6 +167,7 @@ def export_events(
     country: Optional[str] = None,
     min_confidence: Optional[str] = Query(None, description="high | medium | low"),
     source: Optional[str] = Query(None, description="comma-separated source_name filter"),
+    include_closed: bool = Query(False, description="also return postings that have been taken down"),
     limit: int = Query(20000, le=50000, description="hard cap so a runaway export can't take down the DB"),
     db: Session = Depends(get_db),
 ):
@@ -173,6 +178,8 @@ def export_events(
     CSV, not GeoJSON-as-CSV, so lat/lon are their own columns.
     """
     q = db.query(Event)
+    if not include_closed:
+        q = q.filter(is_live(db))
     q = _apply_common_filters(q, kind, days, country, min_confidence, source)
     rows = q.order_by(Event.event_date.desc()).limit(limit).all()
 
@@ -226,7 +233,8 @@ def get_event(event_id: int, db: Session = Depends(get_db)):
 @router.get("/stats")
 def stats(db: Session = Depends(get_db)):
     """
-    Headline counts. `total`/`hiring`/`layoffs` cover *real* data only;
+    Headline counts. `hiring` is what is open now, not everything ever seen.
+    `total`/`hiring`/`layoffs` cover *real* data only;
     illustrative demo rows are reported separately as `demo`.
 
     They used to be lumped together, which meant the most prominent number
@@ -237,7 +245,7 @@ def stats(db: Session = Depends(get_db)):
     honest by construction: before any ingestion runs, `total` is 0 and
     `demo` is 72, rather than a confident 72 that means nothing.
     """
-    real = db.query(Event).filter(Event.confidence != "demo")
+    real = db.query(Event).filter(Event.confidence != "demo", is_live(db))
     return {
         "total": real.count(),
         "hiring": real.filter(Event.kind == "hiring").count(),
@@ -265,6 +273,7 @@ def stats_by_country(
             func.sum(case((Event.kind == "layoff", 1), else_=0)).label("layoff_count"),
             func.count(Event.id).label("total"),
         )
+        .filter(is_live(db))
         .group_by(func.coalesce(Event.country, "Unknown"))
         .order_by(func.count(Event.id).desc())
         .limit(limit)

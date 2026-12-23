@@ -212,6 +212,16 @@ TECH_HUBS = {
     "dubai": (25.2048, 55.2708, None, "AE"),
     "istanbul": (41.0082, 28.9784, None, "TR"),
 
+    # Central Asia and the Caucasus.
+    "almaty": (43.2380, 76.8829, None, "KZ"),
+    "astana": (51.1694, 71.4491, None, "KZ"),
+    "shymkent": (42.3417, 69.5901, None, "KZ"),
+    "tashkent": (41.2995, 69.2401, None, "UZ"),
+    "bishkek": (42.8746, 74.5698, None, "KG"),
+    "tbilisi": (41.7151, 44.8271, None, "GE"),
+    "yerevan": (40.1792, 44.4991, None, "AM"),
+    "baku": (40.4093, 49.8671, None, "AZ"),
+
     # -----------------------------------------------------------------
     # Second geocode-loss report (2026-07-29), after the non-US employer
     # batch went in. These are the places those companies actually post in,

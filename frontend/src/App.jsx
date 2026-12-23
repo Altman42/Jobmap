@@ -7,7 +7,7 @@ import TimeScrubber from "./TimeScrubber.jsx";
 import EventTicker from "./EventTicker.jsx";
 import InsightsPanel from "./InsightsPanel.jsx";
 import CompanyTimeline from "./CompanyTimeline.jsx";
-import { fetchEvents, fetchStats, fetchCompanies, fetchCompanyDetail, fetchTrends, fetchMeta, fetchSourceHealth, fetchSignals, fetchCompanyTimeline, buildExportUrl } from "./api.js";
+import { fetchEvents, fetchStats, fetchCompanies, fetchCompanyDetail, fetchTrends, fetchMeta, fetchSourceHealth, fetchSignals, fetchCompanyTimeline, buildExportUrl, IS_STATIC } from "./api.js";
 import "./styles.css";
 
 // --- URL state ------------------------------------------------------------
@@ -443,7 +443,7 @@ export default function App() {
               <div className="stats-hero">
                 <span className="stats-number">{stats.total.toLocaleString()}</span>
                 <span className="stats-unit">
-                  {stats.total === 0 ? "real events yet" : "events tracked"}
+                  {stats.total === 0 ? "real events yet" : "live events"}
                 </span>
               </div>
               {/* Demo rows are counted apart from the headline, never folded
@@ -516,13 +516,19 @@ export default function App() {
               className="action"
               href={buildExportUrl({ days, minConfidence: minConfidence || null })}
               download
-              title="Exports everything matching the time-range and confidence filters, not just the visible map area"
+              title={IS_STATIC
+                ? "Exports every current event, regardless of the filters"
+                : "Exports everything matching the time-range and confidence filters, not just the visible map area"}
             >
               <span className="action-icon">⤓</span> CSV
             </a>
           </div>
 
-          {error && <div className="panel-error">API error: {error}. Is the backend running?</div>}
+          {error && (
+            <div className="panel-error">
+              Could not load the data: {error}.{IS_STATIC ? "" : " Is the backend running?"}
+            </div>
+          )}
         </div>
 
         {meta && (

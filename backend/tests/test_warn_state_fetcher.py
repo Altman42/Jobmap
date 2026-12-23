@@ -294,3 +294,22 @@ if __name__ == "__main__":
         print(f"\n{failures} test(s) failed")
         sys.exit(1)
     print(f"\nAll {len(tests)} tests passed")
+
+
+def test_address_under_the_company_name_does_not_join_it(tmp_path):
+    """Virginia's page, copied from the live markup."""
+    from ingestion.warn_fetcher import parse_csv
+    from ingestion.warn_state_fetcher import _html_to_csv
+
+    row = ("<tr><td><a href='x.pdf'>{0}</a><br>1 Main St<br>Grundy, VA 24614</td>"
+           "<td>12/8/2026 12:00:00 AM</td><td>{1}</td><td>Richmond, VA</td></tr>")
+    html = ("<table><tr><th>Company</th><th>Notice<br>Date</th><th>Employees Affected</th>"
+            "<th>Location</th></tr>" + row.format("Wellmore Energy Company, LLC", 23)
+            + row.format("Leidos", 84) + "</table>")
+    out = tmp_path / "va.csv"
+    _html_to_csv(html.encode(), str(out))
+    events = parse_csv(str(out), state_hint="VA")
+    assert [e["company"].split()[0] for e in events] == ["Wellmore", "Leidos"]
+    assert not any("Main St" in e["company"] or "||" in e["raw_snippet"] for e in events)
+    assert [(e["headcount"], e["event_date"].isoformat()[:10]) for e in events] == [
+        (23, "2026-12-08"), (84, "2026-12-08")]

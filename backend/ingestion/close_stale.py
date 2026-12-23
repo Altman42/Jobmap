@@ -29,19 +29,17 @@ postings currently open for that source. Below that, we assume the run was
 incomplete, close nothing, and say so loudly. Losing a day of closure
 signal is cheap; poisoning the history is not.
 
-Known limitation of that guard
-------------------------------
-The ratio is computed across the whole source, which is what makes it work:
-one company freezing hiring barely moves a board carrying dozens of
-companies, so a genuine freeze still gets closed while a broken fetch
-doesn't. But that also means the guard is blind in the degenerate case
-where a source has only one company, or one company dominates its volume --
-there, a real collapse and a failed fetch are genuinely
-indistinguishable from this data alone, and the guard will (correctly, but
-unhelpfully) refuse to close. Fixing that properly needs a signal the
-fetcher has and the database doesn't: whether the HTTP fetch itself
-actually succeeded for each company. Worth wiring through if per-company
-sources ever become a meaningful share of coverage.
+**3. A company whose board did not answer keeps its postings.**
+The ratio is computed across a whole source, so on its own it misses the
+common failure: one board out of fifty times out, the run still saw 95% of
+the postings, and that company's entire list is closed. On the map that is a
+hiring freeze that never happened. Fetchers therefore pass `answered`, the
+companies whose request succeeded, and nothing else is considered at all --
+neither for closing nor for the ratio.
+
+What is still ambiguous: a source with one dominant company whose board
+answers normally but nearly empty. The ratio refuses to close there, so a
+real collapse is recorded late rather than a false one early.
 """
 import sys
 from datetime import datetime
@@ -57,12 +55,17 @@ from app.models import Event
 DEFAULT_MIN_SEEN_RATIO = 0.5
 
 
-def close_stale(db, source_names, run_started_at, min_seen_ratio=DEFAULT_MIN_SEEN_RATIO, verbose=True):
+def close_stale(db, source_names, run_started_at, min_seen_ratio=DEFAULT_MIN_SEEN_RATIO,
+                verbose=True, answered=None):
     """
     For each source, close hiring postings not re-seen by this run.
 
     `run_started_at` must be the time the run *began* -- anything touched
     at or after that instant was seen by this run. Does not commit.
+
+    `answered` maps a source to the companies whose board was read
+    successfully. Leave it out only for sources that are not fetched company
+    by company.
 
     Returns {source_name: closed_count}. A source that was skipped by the
     safety guard reports 0 and prints a warning.
@@ -89,6 +92,8 @@ def close_stale(db, source_names, run_started_at, min_seen_ratio=DEFAULT_MIN_SEE
             Event.kind == "hiring",
             Event.closed_at.is_(None),
         )
+        if answered is not None:
+            base = base.filter(Event.company.in_(sorted(answered.get(source, ()))))
 
         open_total = base.with_entities(func.count(Event.id)).scalar() or 0
         if open_total == 0:
