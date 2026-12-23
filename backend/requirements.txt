@@ -31,3 +31,6 @@ pdfplumber==0.11.9
 # come up (httpx, then pandas/openpyxl/lxml): a package that happens to be
 # installed locally but is undeclared passes here and fails in CI.
 PyYAML==6.0.3
+# Used by tests/test_warn_state_fetcher.py to generate PDF fixtures. It was
+# undeclared, which failed the first CI run.
+reportlab==4.2.5
